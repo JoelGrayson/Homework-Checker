@@ -31,7 +31,7 @@ done
 #* || Copying Folders
 for folder in */ #folders in this directory
 do
-    if [[ "$folder" == "private/" || "$folder" == "branding/" || "$folder" == "firefox-version/" ]] #ignored folders
+    if [[ "$folder" == "private/" || "$folder" == "branding/" || "$folder" == "firefox-version/" || "$folder" == "saved-for-later/" ]] #ignored folders
     then
         echo "Ignoring $folder"
     else

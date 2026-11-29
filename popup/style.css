@@ -23,3 +23,44 @@ label {
 .custom-switch .custom-control-label::after { /* move switch down */
     top: calc(.25rem + 2px + 3px);
 }
+.hidden {
+    display: none !important;
+}
+
+/* Copy Debug Information modal */
+.debug-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    padding: 24px 16px;
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(4px);
+}
+.debug-modal-card {
+    position: relative;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 18px 20px;
+    background: white;
+    border: 1px solid rgb(69, 112, 255);
+    border-radius: 10px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+.debug-modal-close, .debug-modal-close:active { /* :active overrides ucjg.css's button:active {position: relative}, which moved the X out from under the mouse so clicks didn't register */
+    position: absolute;
+    top: 4px;
+    right: 10px;
+    border: none;
+    background: none;
+    font-size: 26px;
+}
+.debug-copy-btn {
+    width: 100%;
+    font-size: 1.15rem;
+}
+.debug-status {
+    margin: 10px 0 8px;
+    font-size: 14px;
+}
+.debug-status.success { color: green; }
+.debug-status.error { color: rgb(180, 35, 24); }

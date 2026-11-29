@@ -1,6 +1,7 @@
 import CalendarPage from './pages/CalendarPage';
 import HomePage from './pages/HomePage';
 import CoursePage from './pages/CoursePage';
+import listenForDebugInfo from './debugInfo';
 
 // This script is injected into every page.
 // Functions are in sequential order
@@ -34,6 +35,7 @@ function determineSchoologyPageType(): void { //checks if page is a schoology ca
         // such as <link rel="shortcut icon" href="https://asset-cdn.schoology.com/sites/all/themes/schoology_theme/favicon.ico" type="image/x-icon">
     if (hasSchoologyScripts && hasSchoologyScripts.length>0) { //schoology page (determine which one)
         console.log('<hw> This is a schoology page');
+        listenForDebugInfo();
         
         const hasCalendar=document.querySelector('#fcalendar'); //calendar page
         const urlHasCalendar=window.location.pathname.includes('calendar');

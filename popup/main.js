@@ -44,31 +44,63 @@ overdueCollapsed.addEventListener('change', async ()=>{
 
 
 
-document.getElementById('copyDebugInfo').addEventListener('click', async ()=>{
-    sendMessage({run: 'copy debug info'}); //reloads when checking
+//*|| Copy Debug Information
+const debugModal=document.getElementById('debugModal');
+const debugStatus=document.getElementById('debugStatus');
+const copyDebugBtn=document.getElementById('copyDebugInfo');
+
+function showDebugModal(show) {
+    debugModal.classList.toggle('hidden', !show);
+    try { //remember so it's still open after switching to the Schoology tab (switching tabs closes the popup)
+        show ? localStorage.setItem('debugModalOpen', '1') : localStorage.removeItem('debugModalOpen');
+    } catch {}
+    if (!show)
+        setDebugStatus('');
+}
+function setDebugStatus(text, kind) { //kind: 'success' | 'error' | undefined
+    debugStatus.textContent=text;
+    debugStatus.className=`debug-status ${kind ?? ''}`;
+    document.getElementById('debugReportLink').classList.toggle('hidden', kind!=='success');
+}
+
+document.getElementById('openDebugModal').addEventListener('click', ()=>showDebugModal(true));
+document.getElementById('closeDebugModal').addEventListener('click', ()=>showDebugModal(false));
+debugModal.addEventListener('click', e=>{ //clicking the blurred background closes it
+    if (e.target===debugModal)
+        showDebugModal(false);
 });
-chrome.runtime.onMessage.addListener((request, sender, sendResponse)=>{
-    console.log('popup message', request);
-    if (typeof request === 'object' && request?.type === 'debug-info') {
-        chrome.storage.sync.get('settings')
-            .then(({ settings })=>{
-                const version = settings.version;
-                console.log('Version', version, 'settings', settings);
+try {
+    if (localStorage.getItem('debugModalOpen'))
+        showDebugModal(true);
+} catch {}
 
-                navigator.clipboard.writeText(
-                    JSON.stringify({
-                        ...request,
-                        version
-                    })
-                );
+copyDebugBtn.addEventListener('click', async ()=>{
+    const notSchoologyMsg="This tab isn't a Schoology page. Go to your Schoology calendar or home page, wait for it to load, then open Homework Checker and click again.";
+    copyDebugBtn.disabled=true;
+    setDebugStatus('Getting debug info...');
 
-                document.getElementById('copyMessage').classList.add('hidden');
-                document.getElementById('copiedMessage').classList.remove('hidden');
-                setTimeout(()=>{
-                    document.getElementById('copyMessage').classList.remove('hidden');
-                    document.getElementById('copiedMessage').classList.add('hidden');
-                }, 3000);
-            });
+    try {
+        const [tab]=await chrome.tabs.query({currentWindow: true, active: true});
+        const res=await chrome.tabs.sendMessage(tab.id, {run: 'copy debug info'}) //throws "Receiving end does not exist" if not a Schoology page
+            .catch(err=>console.log('<hw>', err));
+        if (!res?.data)
+            return setDebugStatus(notSchoologyMsg, 'error');
+
+        const manifest=chrome.runtime.getManifest();
+        try {
+            await navigator.clipboard.writeText(JSON.stringify({ //only resolves if actually copied
+                type: 'debug-info',
+                version: `${manifest.version} (${manifest.version_name})`,
+                userAgent: navigator.userAgent,
+                ...res //data is gzipped then base64'd. Decode with Debugging with Debug Info/decode.js
+            }));
+        } catch (err) {
+            console.log('<hw>', err);
+            return setDebugStatus("Couldn't copy. Click inside this window, then try again.", 'error');
+        }
+        setDebugStatus('✅ Copied! Now paste it (Ctrl+V or ⌘V) into the bug report form.', 'success');
+    } finally {
+        copyDebugBtn.disabled=false;
     }
 });
 

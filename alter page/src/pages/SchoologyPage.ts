@@ -10,7 +10,6 @@ interface Course {
 }
 type Assignment=[HTMLElement | 'No matches', HTMLElement | 'No matches']; //tuple of infoEl and blockEl
 
-
 interface PageOptions {
     pageType: string;
     getAsgmtByNamePathEl: string | string[];
@@ -78,27 +77,7 @@ export default abstract class SchoologyPage {
                     case 'check all asgmts before today':
                         this.checkAllAsgmtsBeforeToday();
                         break;
-                    case 'copy debug info':
-                        let data = 'there is no data';
-                        console.log('Getting debug info for pageType', pageType);
-                        switch (pageType) {
-                            case 'cal':
-                                data = document.getElementById('fcalendar').innerHTML;
-                                break;
-                            case 'home':
-                            case 'course':
-                                data = document.getElementById('right-column').innerHTML;
-                                break;
-                            default:
-                                data = `Unknown page type: ${pageType}`;
-                        }
-
-                        const encodedData = window.btoa(data);
-                        
-                        chrome.runtime.sendMessage({
-                            type: 'debug-info',
-                            data: encodedData
-                        });
+                    case 'copy debug info': //handled in debugInfo.ts
                         break;
                     default:
                         console.error('Unknown run message:', msg.run)
