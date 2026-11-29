@@ -34,13 +34,13 @@ export default class HideButton {
     getCollapsedSetting() {
         return new Promise((resolve)=>{
             chrome.storage.local.get('settings', ({settings})=>{
-                resolve(settings[this.settingsProperty]);
+                resolve(settings?.[this.settingsProperty]);
             });
         });
     }
 
     async setCollapsedSetting(newVal) {
-        const settings=await chrome.storage.local.get('settings');
+        const { settings }=await chrome.storage.local.get('settings'); //was missing the { }, so it saved {settings: {settings: ...}} and lost the other settings
         settings[this.settingsProperty]=newVal;
         chrome.storage.local.set({ settings });
     }

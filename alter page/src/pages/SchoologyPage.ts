@@ -34,8 +34,11 @@ export default abstract class SchoologyPage {
     constructor({ pageType, getAsgmtByNamePathEl, infoToBlockEl, limits, ignoreOldAsgmts=true, multipleAsgmtContainers=false }: PageOptions) {
         console.log('<hw>', {pageType, getAsgmtByNamePathEl, infoToBlockEl, limits, ignoreOldAsgmts, multipleAsgmtContainers})
         
-        chrome.storage.local.get('settings', ({settings})=>{ //settings change appearance
-            if (settings.showCheckmarks==='onHover') {
+        //waits for background.ts to move data from storage.sync to storage.local (6.4). Otherwise a page loaded right after updating reads an empty list, and the next check saves over the migrated checks
+        const storageReady=new Promise(resolve=>chrome.runtime.sendMessage({run: 'wait for storage migration'}, resolve));
+
+        storageReady.then(()=>chrome.storage.local.get('settings', ({settings})=>{ //settings change appearance
+            if (settings?.showCheckmarks==='onHover') {
                 console.log('<hw>', 'Only show checkmark on hover');
                 
                 //Load style if onlyShowCheckmarkOnHover
@@ -50,7 +53,7 @@ export default abstract class SchoologyPage {
                 `;
                 document.head.appendChild(styleEl);
             }
-        });
+        }));
 
         this.pageType=pageType; //indicates css class for checkbox
         this.multipleAsgmtContainers=multipleAsgmtContainers;
@@ -86,13 +89,13 @@ export default abstract class SchoologyPage {
             return true;
         });
         //Sets this.coursesGlobal to chrome storage
-        chrome.storage.local.get('courses', ({courses})=>{
-            this.coursesGlobal=courses;
+        storageReady.then(()=>chrome.storage.local.get('courses', ({courses})=>{
+            this.coursesGlobal=courses ?? [];
             console.log('<hw>', 'courses', courses);
             console.log('<hw>', 'limits', limits); //time & course limits when getting asgmts
             
             if (limits.courses==='$all' && limits.time==='any') { //calendar or home page
-                for (let course of courses) { //TODO: change schema
+                for (let course of this.coursesGlobal) { //TODO: change schema
                     let checked=course.checked; //asgmts
                     for (let asgmtEl of checked) {
                         let [infoEl, blockEl]=this.getAsgmtByName(asgmtEl);
@@ -127,7 +130,7 @@ export default abstract class SchoologyPage {
                 }
             }
             return true;
-        });
+        }));
     }
     checkAllAsgmts() {
         throw new Error("Method not implemented.");

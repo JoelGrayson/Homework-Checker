@@ -8,6 +8,7 @@ const showCheckmarksValues={ //enum of valid values
 
 //*|| Import data from chrome storage
 (async ()=>{ //Assigns switches the proper checked/unchecked values (fetches from chrome storage and reflects changes on switches on/off)
+    await chrome.runtime.sendMessage({run: 'wait for storage migration'}).catch(err=>console.log('<hw>', err)); //see background.ts
     let data=await chrome.storage.local.get();
     switch (data.settings.showCheckmarks) {
         case showCheckmarksValues.always:

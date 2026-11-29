@@ -3,7 +3,7 @@
     "description": "Stay organized. Check off assignments like a todo-list.",
     "author": "Joel Grayson",
 
-    "version": "6.3.1",
+    "version": "6.4",
     "version_name": "ELIJAH",
     "manifest_version": 3,
     "background": {

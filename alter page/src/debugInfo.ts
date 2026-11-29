@@ -14,16 +14,19 @@ export default function listenForDebugInfo() {
 
 async function getDebugInfo() {
     const pageType=getPageType();
-    const { courses }=await chrome.storage.sync.get('courses');
-    const coursesBytes=await chrome.storage.sync.getBytesInUse('courses');
+    const { courses, migratedFromSync }=await chrome.storage.local.get(['courses', 'migratedFromSync']);
+    const coursesBytes=await chrome.storage.local.getBytesInUse('courses');
+    const oldSyncBytes=await chrome.storage.sync.getBytesInUse('courses'); //before 6.4. 8192 means saves were failing
 
     return {
         pageType,
         url: location.hostname+location.pathname,
         checkmarksOnPage: document.querySelectorAll('input[class^="j_check_"]').length, //0 means the extension didn't add checkmarks
-        storage: { //checks are saved in one chrome.storage.sync item, which can be at most 8192 bytes
+        storage: { //checks are in storage.local since 6.4 (before, one storage.sync item, max 8192 bytes)
             coursesBytes,
-            maxBytes: chrome.storage.sync.QUOTA_BYTES_PER_ITEM,
+            migratedFromSync: !!migratedFromSync,
+            oldSyncBytes,
+            oldSyncMaxBytes: chrome.storage.sync.QUOTA_BYTES_PER_ITEM,
             checkedCount: Array.isArray(courses) ? courses.reduce((sum, course)=>sum+(course?.checked?.length ?? 0), 0) : null
         },
         data: await gzipBase64(JSON.stringify({ //big parts compressed so they fit in the Google Form
