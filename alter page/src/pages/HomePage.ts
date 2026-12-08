@@ -51,9 +51,20 @@ export default class HomePage extends SchoologyPage {
             });
         }
     
-        // Revives when checkmarks disappear or are not there. When loading, sometimes the DOM needs a while to add
+        HomePage.watch();
+    }
+
+    // Revives when checkmarks disappear or are not there. When loading, sometimes the DOM needs a while to add
+    // One timer per page. It used to be started in the constructor, so every revived HomePage added another timer. While the lists were empty/loading no checkmark could be added, so every timer made another HomePage every 300ms (doubling) and the tab froze
+    private static watching=false;
+    static watch() {
+        if (HomePage.watching)
+            return;
+        HomePage.watching=true;
         setInterval(()=>{
-            if (!document.querySelector('.j_check_home')) //checkmarks don't exist anymore
+            const hasAsgmts=document.querySelector('.upcoming-event'); //nothing to add checkmarks to while the lists are empty/loading
+            const hasCheckmarks=document.querySelector('.j_check_home');
+            if (hasAsgmts && !hasCheckmarks) //checkmarks don't exist anymore
                 new HomePage; //revive checkmarks
         }, 300);
     }

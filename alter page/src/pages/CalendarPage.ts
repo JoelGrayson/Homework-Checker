@@ -22,9 +22,20 @@ export default class CalendarPage extends SchoologyPage {
 
         //When changing months, reload page
 
-        //Revives when checkmarks disappear due to asgmts re-render (such as when window resized or added a personal asgmt)
+        CalendarPage.watch();
+    }
+
+    //Revives when checkmarks disappear due to asgmts re-render (such as when window resized or added a personal asgmt)
+    //One timer per page (see HomePage.watch). Before, each revive left another timer running, and a month without events retried 3 times a second
+    private static watching=false;
+    static watch() {
+        if (CalendarPage.watching)
+            return;
+        CalendarPage.watching=true;
         setInterval(()=>{
-            if (!document.querySelector('.j_check_cal')) //checkmarks don't exist anymore
+            const hasEvents=document.querySelector('div.fc-event>div.fc-event-inner'); //nothing to add checkmarks to in an empty month
+            const hasCheckmarks=document.querySelector('.j_check_cal');
+            if (hasEvents && !hasCheckmarks) //checkmarks don't exist anymore
                 new CalendarPage; //revive checkmarks
                 //alternative: window.location.reload()
         }, 300);

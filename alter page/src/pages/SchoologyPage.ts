@@ -30,6 +30,8 @@ export default abstract class SchoologyPage {
     private time: string;
     courses: string; //abstract class; template for each page
     coursesGlobal: Course[];
+    private static current: SchoologyPage; //newest page (a revive makes a new one)
+    private static listening=false; //whether the popup message listener is registered
 
     constructor({ pageType, getAsgmtByNamePathEl, infoToBlockEl, limits, ignoreOldAsgmts=true, multipleAsgmtContainers=false }: PageOptions) {
         console.log('<hw>', {pageType, getAsgmtByNamePathEl, infoToBlockEl, limits, ignoreOldAsgmts, multipleAsgmtContainers})
@@ -68,26 +70,31 @@ export default abstract class SchoologyPage {
         }*/
 
         //listens for `run $cmd` message from popup.js
-        chrome.runtime.onMessage.addListener((msg, sender, response)=>{ //also onMessage in background.js
-            if (msg.hasOwnProperty('run')) {
-                switch (msg.run) {
-                    case 'reload':
-                        location.reload();
-                        break;
-                    case 'check all asgmts':
-                        this.checkAllAsgmts();
-                        break;
-                    case 'check all asgmts before today':
-                        this.checkAllAsgmtsBeforeToday();
-                        break;
-                    case 'copy debug info': //handled in debugInfo.ts
-                        break;
-                    default:
-                        console.error('Unknown run message:', msg.run)
+        //One listener per page that talks to the newest SchoologyPage. Before, every revived page added its own listener, so one message from the popup ran once per revive
+        SchoologyPage.current=this;
+        if (!SchoologyPage.listening) {
+            SchoologyPage.listening=true;
+            chrome.runtime.onMessage.addListener((msg, sender, response)=>{ //also onMessage in background.js
+                if (msg.hasOwnProperty('run')) {
+                    switch (msg.run) {
+                        case 'reload':
+                            location.reload();
+                            break;
+                        case 'check all asgmts':
+                            SchoologyPage.current.checkAllAsgmts();
+                            break;
+                        case 'check all asgmts before today':
+                            SchoologyPage.current.checkAllAsgmtsBeforeToday();
+                            break;
+                        case 'copy debug info': //handled in debugInfo.ts
+                            break;
+                        default:
+                            console.error('Unknown run message:', msg.run)
+                    }
                 }
-            }
-            return true;
-        });
+                return true;
+            });
+        }
         //Sets this.coursesGlobal to chrome storage
         storageReady.then(()=>chrome.storage.local.get('courses', ({courses})=>{
             this.coursesGlobal=courses ?? [];

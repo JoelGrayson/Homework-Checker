@@ -27,7 +27,7 @@ export default class HideButton {
                     clearInterval(intervalId);
                     resolve();
                 }
-            });
+            }, 100); //had no delay, so it ran as fast as the browser allowed (forever if the section never shows up)
         });
     }
 
