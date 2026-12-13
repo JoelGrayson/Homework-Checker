@@ -1,7 +1,7 @@
 /// <reference types="chrome"/>
 import { Course, addChecked, removeChecked, parseBackup, mergeCourses } from './checked';
 
-const VERSION='6.5 (ELIJAH)';
+const VERSION='7.0 (ANDREW)';
 
 //*|| Migration from storage.sync to storage.local (6.4)
 // Before 6.4, data was in storage.sync, where one item can be at most 8192 bytes. Once courses hit that, every save failed and checks disappeared on refresh.

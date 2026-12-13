@@ -3,8 +3,8 @@
     "description": "Stay organized. Check off assignments like a todo-list.",
     "author": "Joel Grayson",
 
-    "version": "6.5",
-    "version_name": "ELIJAH",
+    "version": "7.0",
+    "version_name": "ANDREW",
     "manifest_version": 3,
     "background": {
         "service_worker": "alter page/dist/background.js"
