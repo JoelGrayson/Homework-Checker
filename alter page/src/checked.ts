@@ -25,7 +25,10 @@ const toEntry=(e: string | CheckedEntry): CheckedEntry=>
 
 //Both sides have an id → compare ids, so two same-named assignments in one course stay distinct. Otherwise fall back to the name (old entries, and items whose id could not be read, have no id).
 const isSameAsgmt=(e: CheckedEntry, name: string, id: string | null): boolean=>
-    e.id!==undefined && id!==null ? e.id===id : e.name===name;
+    e.id!==undefined && id!==null ? e.id===id : tidy(e.name)===tidy(name);
+
+//Pages give one title with different spacing: the calendar the raw text ('Lab  3 '), the home page the text as displayed ('Lab 3')
+const tidy=(name: string): string=>name.replace(/\s+/g, ' ').trim();
 
 export const findCourse=(courses: Course[], courseName: string): Course | undefined=>
     courses.find(c=>removeSpaces(c.name)===removeSpaces(courseName));

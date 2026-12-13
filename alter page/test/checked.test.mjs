@@ -24,6 +24,11 @@ test('legacy string entries still match by name', ()=>{
     assert.equal(isChecked(c, CHEM, 'Lab 3', '7'), true);
     assert.equal(isChecked(removeChecked(c, CHEM, 'Lab 3', '7'), CHEM, 'Lab 3', null), false);
 });
+test('checks saved before ids match despite spacing differences between pages', ()=>{
+    const c=[{ name: CHEM, noSpacesName: 'x', checked: ['Debate tomorrow.  Study Hub ', 'Journal #3'] }]; //raw calendar text, as 6.5 saved it
+    assert.equal(isChecked(c, CHEM, 'Debate tomorrow. Study Hub', '1'), true); //home page shows it with single spaces
+    assert.equal(isChecked(c, CHEM, 'Journal #30', null), false); //still the whole title, not a part of it
+});
 test('uncheck by id removes only that one', ()=>{
     let c=addChecked([], CHEM, 'Classwork', '1');
     c=addChecked(c, CHEM, 'Classwork', '2');
