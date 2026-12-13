@@ -68,14 +68,20 @@ function determineSchoologyPageType(): void { //checks if page is a schoology ca
 //<h1> CALENDAR
 //Resize event listener
 function waitForEventsLoaded(): void { //waits for calendar's events to load before calling next
+    let waitedForIds=0; //ms
     const checkIfEventsLoaded=setInterval(()=>{
         const calendarEventsLoaded=jQuery('#fcalendar>div.fc-content>div.fc-view>div')[0].children.length>=1; //asgmts on calendar indicating asgmts loaded
-        if (calendarEventsLoaded) {
+        if (!calendarEventsLoaded) {
+            console.log('<hw>', 'Still waiting for calendar events to load');
+            return;
+        }
+        //injected/calendarIds.js writes each event's id onto it. Give it 2 seconds, then go on without ids (matching by name)
+        const idsReady=document.querySelector('.fc-event[data-hw-id]')!=null;
+        waitedForIds+=200;
+        if (idsReady || waitedForIds>2000) {
             clearInterval(checkIfEventsLoaded);
             console.log('<hw>', '3. Add checkmarks');
             new CalendarPage;
-        } else {
-            console.log('<hw>', 'Still waiting for calendar events to load');
         }
     }, 200);
 }

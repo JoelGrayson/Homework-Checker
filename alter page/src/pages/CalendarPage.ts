@@ -72,7 +72,7 @@ export default class CalendarPage extends SchoologyPage {
         return {
             course: (asgmtEl.querySelector(`.fc-event-inner>.fc-event-title span[class*='realm-title']`) as HTMLSpanElement).innerText, //realm-title-user or realm-title-course (personal event)
             name: (asgmtEl.querySelector('.fc-event-inner>.fc-event-title>span') as HTMLSpanElement).firstChild!.nodeValue!, //only the title text, not the grandchildren innerText would add
-            id: null //calendar events carry no link; matched by name
+            id: asgmtEl.dataset.hwId ?? null //written by injected/calendarIds.js. Missing if that script could not run, then matched by name
         };
     }
 

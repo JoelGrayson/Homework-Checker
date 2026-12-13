@@ -2,7 +2,7 @@
 
 export interface CheckedEntry {
     name: string;
-    id?: string; //path of the assignment's link, e.g. '/assignment/123456'. Absent for calendar checks (no link there) and pre-id data
+    id?: string; //Schoology's id number for the assignment or event, e.g. '123456'. The same on the calendar, home and course pages. Absent in pre-id data
 }
 export interface Course {
     name: string;
@@ -14,9 +14,16 @@ export function removeSpaces(input: string): string { //calendar and home page s
     return input.split(' ').join('');
 }
 
-const toEntry=(e: string | CheckedEntry): CheckedEntry=>typeof e==='string' ? { name: e } : e;
+//Last all-digit part of a link path: '/assignment/123456' and '/event/42/profile' give '123456' and '42'. A bare number is returned as is; null when there is none
+export const idNumber=(pathOrId: string): string | null=>
+    pathOrId.split('/').filter(part=>/^\d+$/.test(part)).pop() ?? null;
 
-//Both sides have an id → compare ids, so two same-named assignments in one course stay distinct. Otherwise fall back to the name (calendar items and old entries have no id).
+const toEntry=(e: string | CheckedEntry): CheckedEntry=>
+    typeof e==='string' ? { name: e }
+    : e.id===undefined ? e
+    : { ...e, id: idNumber(e.id) ?? e.id }; //ids were briefly saved as the whole link path ('/assignment/123456')
+
+//Both sides have an id → compare ids, so two same-named assignments in one course stay distinct. Otherwise fall back to the name (old entries, and items whose id could not be read, have no id).
 const isSameAsgmt=(e: CheckedEntry, name: string, id: string | null): boolean=>
     e.id!==undefined && id!==null ? e.id===id : e.name===name;
 
@@ -43,13 +50,12 @@ export function removeChecked(courses: Course[], courseName: string, name: strin
     return courses.map(c=>c===course ? { ...c, checked: c.checked.filter(e=>!isSameAsgmt(toEntry(e), name, id)) } : c);
 }
 
-//ponytail: assumes Schoology item links carry a numeric id in the path; a link without one (e.g. '#') gives null and the item falls back to name matching
+//Assumes Schoology item links carry a numeric id in the path; a link without one (e.g. '#') gives null and the item falls back to name matching
 export function asgmtIdFromHref(href: string | null | undefined): string | null {
     if (!href)
         return null;
     try {
-        const path=new URL(href, 'https://x.invalid').pathname;
-        return /\/\d+(\/|$)/.test(path) ? path : null;
+        return idNumber(new URL(href, 'https://x.invalid').pathname);
     } catch {
         return null;
     }

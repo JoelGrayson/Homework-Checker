@@ -159,7 +159,7 @@ Schema:
         { //course
             name: 'English II: ENG II - B1',
             noSpacesName: 'EnglishII:ENGII-B1', //for different calendar & home course names
-            checked: ['read macbeth', {name: 'study for grammar quiz', id: '/assignment/123456'}], //asgmts; see src/checked.ts
+            checked: ['read macbeth', {name: 'study for grammar quiz', id: '123456'}], //asgmts; see src/checked.ts
         }
     ]
 }

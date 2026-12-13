@@ -21,6 +21,12 @@
                 "alter page/dist/injected/hide-button.css"
             ],
             "run_at": "document_end"
+        },
+        {
+            "matches": ["*://*/calendar/*"],
+            "js": ["alter page/dist/injected/calendarIds.js"],
+            "world": "MAIN",
+            "run_at": "document_end"
         }
     ],
     "host_permissions": ["<all_urls>"],

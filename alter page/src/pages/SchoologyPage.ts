@@ -6,7 +6,7 @@ import { isChecked } from '../checked';
 export interface AsgmtInfo {
     course: string;
     name: string;
-    id: string | null; //null where the page gives no link (calendar)
+    id: string | null; //Schoology's id number. null when the page did not give one, then matched by name
 }
 
 interface PageOptions {
