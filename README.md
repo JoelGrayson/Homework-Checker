@@ -8,7 +8,8 @@ Add on the chrome web store: https://chrome.google.com/webstore/detail/homework-
 </a>
 
 
-
+## Thanks
+Thank you to Andrew and Elijah for their help in fixing Homework Checker bugs and improving the Chrome extension.
 
 ## For Developers
 * Developing
