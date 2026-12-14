@@ -6,7 +6,10 @@ import listenForDebugInfo from './debugInfo';
 // This script is injected into every page.
 // Functions are in sequential order
 
-window.addEventListener('load', determineSchoologyPageType, false); //wait for DOM elements to load
+if (document.readyState==='complete') //Firefox can start this script after 'load' already fired (a fast or cached page). The listener would then never run and no checkmarks appeared
+    determineSchoologyPageType();
+else
+    window.addEventListener('load', determineSchoologyPageType, false); //wait for DOM elements to load
 
 
 function executeAfterDoneLoading(

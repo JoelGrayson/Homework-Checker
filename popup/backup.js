@@ -11,8 +11,10 @@ document.getElementById('exportBtn').addEventListener('click', async ()=>{
     const link=document.createElement('a');
     link.href=url;
     link.download=`homework-checker-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(link); //Firefox: the link has to be in the page, and the url must outlive the click, or nothing downloads
     link.click();
-    URL.revokeObjectURL(url);
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 10000);
     const count=courses.reduce((n, c)=>n+c.checked.length, 0);
     showStatus(`Downloaded ${plural(count, 'check')} across ${plural(courses.length, 'course')}.`, false);
 });

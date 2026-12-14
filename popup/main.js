@@ -91,7 +91,7 @@ copyDebugBtn.addEventListener('click', async ()=>{
         try {
             await navigator.clipboard.writeText(JSON.stringify({ //only resolves if actually copied
                 type: 'debug-info',
-                version: `${manifest.version} (${manifest.version_name})`,
+                version: manifest.version_name ? `${manifest.version} (${manifest.version_name})` : manifest.version, //the Firefox manifest has no version_name
                 userAgent: navigator.userAgent,
                 ...res //data is gzipped then base64'd. Decode with Debugging with Debug Info/decode.js
             }));

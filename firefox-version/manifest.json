@@ -2,15 +2,18 @@
     "name": "Homework Checker (Schoology)",
     "description": "Stay organized. Check off assignments like a todo-list.",
     "author": "Joel Grayson",
-
-    "version": "6.2",
+    "version": "7.0",
     "manifest_version": 3,
     "background": {
-        "scripts": ["alter page/dist/background.js"]
+        "scripts": [
+            "alter page/dist/background.js"
+        ]
     },
     "content_scripts": [
         {
-            "matches": ["<all_urls>"],
+            "matches": [
+                "<all_urls>"
+            ],
             "js": [
                 "alter page/dist/injected/jquery.min.js",
                 "alter page/dist/content script bundle.js"
@@ -20,11 +23,24 @@
                 "alter page/dist/injected/hide-button.css"
             ],
             "run_at": "document_end"
+        },
+        {
+            "matches": [
+                "*://*/calendar/*"
+            ],
+            "js": [
+                "alter page/dist/injected/calendarIds.js"
+            ],
+            "world": "MAIN",
+            "run_at": "document_end"
         }
     ],
-    "host_permissions": ["<all_urls>"],
-    "permissions": ["storage"],
-    
+    "host_permissions": [
+        "<all_urls>"
+    ],
+    "permissions": [
+        "storage"
+    ],
     "action": {
         "default_popup": "popup/index.html",
         "default_icon": {
@@ -43,7 +59,7 @@
     "browser_specific_settings": {
         "gecko": {
             "id": "homeworkchecker@joelgrayson.com",
-            "strict_min_version": "109.0"
+            "strict_min_version": "128.0"
         }
     }
 }

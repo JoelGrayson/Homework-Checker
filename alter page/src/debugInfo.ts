@@ -15,7 +15,9 @@ export default function listenForDebugInfo() {
 async function getDebugInfo() {
     const pageType=getPageType();
     const { courses, migratedFromSync }=await chrome.storage.local.get(['courses', 'migratedFromSync']);
-    const coursesBytes=await chrome.storage.local.getBytesInUse('courses');
+    const coursesBytes=chrome.storage.local.getBytesInUse
+        ? await chrome.storage.local.getBytesInUse('courses')
+        : new Blob([JSON.stringify(courses ?? null)]).size; //Firefox before 144 has no storage.local.getBytesInUse, and calling it left the popup stuck on "Getting debug info..."
     const oldSyncBytes=await chrome.storage.sync.getBytesInUse('courses'); //before 6.4. 8192 means saves were failing
 
     return {

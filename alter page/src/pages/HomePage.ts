@@ -36,7 +36,7 @@ export default class HomePage extends SchoologyPage {
                     jCheckContainer.classList.add(containerClass);
                     const parentNode=asgmtEl.querySelector(selector);
                     if (parentNode) //sometimes, the selector selects non-assignments
-                        parentNode.insertBefore(jCheckContainer, parentNode.querySelector('span.upcoming-time'));
+                        parentNode.insertBefore(jCheckContainer, parentNode.querySelector(':scope>span.upcoming-time')); //:scope> because an event with a time nests the time deeper, and insertBefore throws unless it's a direct child. That stopped this and every later item from getting a checkmark
                     else //tell SchoologyPage to skip this element
                         return 'continue';
                 },

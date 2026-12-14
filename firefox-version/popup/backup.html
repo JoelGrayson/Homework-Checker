@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+    <meta charset='UTF-8' />
+    <title>Homework Checker backup</title>
+    <link rel='stylesheet' href='./bootstrap.min.css'>
+    <style>body { max-width: 520px; margin: 30px auto; padding: 0 16px; } p { color: #444; }</style>
+</head>
+<body>
+    <h1 style='font-size: 28px'>Back up your checks</h1>
+    <p>Checks are saved on this computer only. Download a backup to move them to another computer or keep them safe.</p>
+    <button class='btn btn-info' id='exportBtn'>Download backup</button>
+
+    <h1 style='font-size: 28px; margin-top: 30px'>Restore from a backup</h1>
+    <p>Adds the backup's checks to the ones already here. Nothing gets unchecked.</p>
+    <input type='file' id='importFile' accept='.json,application/json'>
+    <p id='status' style='margin-top: 12px' role='status'></p>
+    <script src='backup.js'></script>
+</body>
+</html>
