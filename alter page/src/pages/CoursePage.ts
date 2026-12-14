@@ -63,7 +63,7 @@ export default class CoursePage extends SchoologyPage { //materials page (one co
             checkmarkEl.checked=true;
             const highlightGreenEl=this.createGreenHighlightEl({pageType: this.pageType, animate});
             asgmtEl.style.position='relative'; //for green rect to be bound to asgmtEl
-            asgmtEl.querySelector('h4').style.position='relative'; //so that text above checkmark
+            (asgmtEl.querySelector('h4') ?? asgmtEl.querySelector('.upcoming-item-content')).style.position='relative'; //so that text above checkmark. No h4 on current course pages
             asgmtEl.insertBefore(highlightGreenEl, asgmtEl.firstChild); //insert as first element (before firstChild)
  
             if (storeInChrome)
